@@ -8,7 +8,7 @@ feature. The text itself is unchanged.
 Open `index.html` to try it. The code there is editable.
 
 ```css
-pre { font-family: "Outline Mono"; line-height: .68; }  /* tight outline */
+pre { font-family: "Outline Mono"; line-height: .56; }  /* tight outline */
 pre { font-feature-settings: "calt" 0; }                /* plain code */
 ```
 

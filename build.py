@@ -16,6 +16,8 @@ character currently has as the state of a small machine that reads the line:
 F, V and S look the same; they differ only in what the later rules know.
 A shaper sees one line at a time, so indentation stands in for nesting.
 """
+import hashlib
+import re
 from pathlib import Path
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -29,10 +31,10 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).parent
 FAMILY = "Outline Mono"
 
-MEMBER_SCALE = 0.66
+MEMBER_SCALE = 0.57
 BAR_WIDTH = 150  # advance of a character shrunk to a bar
-BAR_HEIGHT = 180
-BAR_BOTTOM = 170  # high in the row, leaving room for a full-size line below
+BAR_HEIGHT = 120
+BAR_BOTTOM = 220  # high in the row, leaving room for a full-size line below
 INDENT_WIDTH = 300  # one space of indentation, the same on every kind of line
 MAX_IDENT = 32  # longest field or variant name the font can recognise
 
@@ -296,6 +298,12 @@ def main():
     font.save(out / "OutlineMono.ttf")
     font.flavor = "woff2"
     font.save(out / "OutlineMono.woff2")
+    # Name the build in the page's font URL, so a browser never shows an old one.
+    version = hashlib.sha256((out / "OutlineMono.woff2").read_bytes()).hexdigest()[:8]
+    page = ROOT / "index.html"
+    html, count = re.subn(r"OutlineMono\.woff2[^)]*", f"OutlineMono.woff2?v={version}", page.read_text())
+    assert count == 1, "index.html should load the font exactly once"
+    page.write_text(html)
     for path in sorted(out.iterdir()):
         print(f"{path.relative_to(ROOT)}  {path.stat().st_size / 1024:.0f} KB")
 

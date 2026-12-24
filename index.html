@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Outline Mono</title>
 <style>
-  @font-face { font-family: "Outline Mono"; src: url(dist/OutlineMono.woff2) format("woff2"); }
+  @font-face { font-family: "Outline Mono"; src: url(dist/OutlineMono.woff2?v=e0fa783a) format("woff2"); }
   :root { color-scheme: light dark; --bg: light-dark(#fbfaf7, #17181c); --ink: light-dark(#25262b, #d9dae0);
     --quiet: light-dark(#6d6f78, #9396a1); --line: light-dark(#dddbd4, #30323a);
     --keyword: light-dark(#a3265c, #f08bb4); --type: light-dark(#1f5fa8, #84b9f5);
@@ -18,7 +18,7 @@
   input { accent-color: var(--type); }
   header span { color: var(--quiet); }
   pre { margin: 0; padding: 32px 24px 60vh; outline: 0; white-space: pre; overflow-x: auto; tab-size: 4;
-    font-family: "Outline Mono", monospace; font-size: var(--size, 20px); line-height: .68; }
+    font-family: "Outline Mono", monospace; font-size: var(--size, 20px); line-height: .56; }
   body:has([value=outline]:checked) pre { line-height: 1.4; }
   body:has([value=code]:checked) pre { line-height: 1.4; font-feature-settings: "calt" 0; }
   ::highlight(keyword) { color: var(--keyword); }
