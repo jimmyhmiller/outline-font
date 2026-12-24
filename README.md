@@ -5,6 +5,8 @@ full size, their members are smaller, and everything else shrinks to bars, like
 a minimap. There is no parser and no script: it is all in the font's `calt`
 feature. The text itself is unchanged.
 
+![The same Rust file twice: as plain code, and as an outline where function bodies are bars](images/before-after.png)
+
 Open `index.html` to try it. The code there is editable.
 
 ```css
@@ -14,6 +16,8 @@ pre { font-feature-settings: "calt" 0; }                /* plain code */
 
 ## VS Code
 
+![A Go file in VS Code, drawn as an outline](images/vscode.png)
+
 Copy `dist/OutlineMono.ttf` to `~/Library/Fonts`, restart VS Code, and open
 `outline.code-workspace`. To use the font in another project, copy that file's
 settings. They turn off italics and bold, which would split a line, and VS Code's
@@ -21,6 +25,8 @@ shortcut for fonts where every character has the same width. Tabs work there,
 because VS Code draws them as spaces.
 
 ## Languages
+
+![Outlines of TypeScript, Python, Go and C files](images/languages.png)
 
 A font can't know which language it is showing, so one set of rules covers them
 all: words that start a definition (`def`, `class`, `fn`, `func`, `interface`...)
