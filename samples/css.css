@@ -1,0 +1,20 @@
+/* Page furniture */
+:root {
+  --ink: #222;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+}
+
+.card > h2,
+.card a:hover {
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 8px;
+  }
+}

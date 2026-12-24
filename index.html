@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Outline Mono</title>
 <style>
-  @font-face { font-family: "Outline Mono"; src: url(dist/OutlineMono.woff2?v=e0fa783a) format("woff2"); }
+  @font-face { font-family: "Outline Mono"; src: url(dist/OutlineMono.woff2?v=22e2d5c0) format("woff2"); }
   :root { color-scheme: light dark; --bg: light-dark(#fbfaf7, #17181c); --ink: light-dark(#25262b, #d9dae0);
     --quiet: light-dark(#6d6f78, #9396a1); --line: light-dark(#dddbd4, #30323a);
     --keyword: light-dark(#a3265c, #f08bb4); --type: light-dark(#1f5fa8, #84b9f5);
@@ -33,224 +33,52 @@
     <label><input type="radio" name="view" value="outline">Outline</label>
     <label><input type="radio" name="view" value="tight" checked>Tight outline</label>
   </fieldset>
+  <label>Language <select id="language"></select></label>
   <label>Size <input id="size" type="range" min="12" max="36" value="20"></label>
-  <span>The text below is editable. Paste in some Rust.</span>
+  <span>The code is editable. Paste in your own.</span>
 </header>
-<pre id="code" contenteditable="plaintext-only" spellcheck="false" aria-label="Rust code">
-use std::collections::HashMap;
-use std::fmt;
-
-/// Everything that can go wrong while evaluating.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Error {
-    UnexpectedChar(char, usize),
-    UnexpectedEnd,
-    UnknownName(String),
-    DivideByZero,
-}
-
-/// One piece of the source text.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Token {
-    Number(f64), // always a float
-    Name(String),
-    Op(char),
-    Open,
-    Close,
-}
-
-#[derive(Debug, Clone)]
-pub enum Expr {
-    Number(f64),
-    Name(String),
-    Binary {
-        op: char,
-        left: Box&lt;Expr>,
-        right: Box&lt;Expr>,
-    },
-}
-
-/// Turns text into tokens.
-pub struct Lexer&lt;'a> {
-    source: &amp;'a str,
-    chars: Vec&lt;char>,
-    position: usize,
-}
-
-impl&lt;'a> Lexer&lt;'a> {
-    pub fn new(source: &amp;'a str) -> Self {
-        let chars = source.chars().collect();
-        Lexer {
-            source,
-            chars,
-            position: 0,
-        }
-    }
-
-    fn peek(&amp;self) -> Option&lt;char> {
-        self.chars.get(self.position).copied()
-    }
-
-    /// Reads one token, skipping any space before it.
-    pub fn next_token(&amp;mut self) -> Result&lt;Option&lt;Token>, Error> {
-        while self.peek().map_or(false, char::is_whitespace) {
-            self.position += 1;
-        }
-        let start = self.position;
-        let Some(c) = self.peek() else {
-            return Ok(None);
-        };
-        self.position += 1;
-        let token = match c {
-            '+' | '-' | '*' | '/' => Token::Op(c),
-            '(' => Token::Open,
-            ')' => Token::Close,
-            c if c.is_ascii_digit() => {
-                while self.peek().map_or(false, |c| c.is_ascii_digit() || c == '.') {
-                    self.position += 1;
-                }
-                let text: String = self.chars[start..self.position].iter().collect();
-                Token::Number(text.parse().unwrap())
-            }
-            c if c.is_alphabetic() => {
-                while self.peek().map_or(false, char::is_alphanumeric) {
-                    self.position += 1;
-                }
-                Token::Name(self.chars[start..self.position].iter().collect())
-            }
-            other => return Err(Error::UnexpectedChar(other, start)),
-        };
-        Ok(Some(token))
-    }
-}
-
-/// Builds a tree out of tokens.
-pub struct Parser {
-    tokens: Vec&lt;Token>,
-    position: usize,
-}
-
-impl Parser {
-    pub fn new(tokens: Vec&lt;Token>) -> Self {
-        Self { tokens, position: 0 }
-    }
-
-    fn advance(&amp;mut self) -> Option&lt;Token> {
-        let token = self.tokens.get(self.position).cloned();
-        self.position += 1;
-        token
-    }
-
-    fn binding_power(op: char) -> u8 {
-        match op {
-            '+' | '-' => 1,
-            _ => 2,
-        }
-    }
-
-    pub fn expression(&amp;mut self, minimum: u8) -> Result&lt;Expr, Error> {
-        let mut left = match self.advance().ok_or(Error::UnexpectedEnd)? {
-            Token::Number(n) => Expr::Number(n),
-            Token::Name(name) => Expr::Name(name),
-            Token::Open => {
-                let inner = self.expression(0)?;
-                self.advance();
-                inner
-            }
-            _ => return Err(Error::UnexpectedEnd),
-        };
-        while let Some(Token::Op(op)) = self.tokens.get(self.position).cloned() {
-            let power = Self::binding_power(op);
-            if power &lt;= minimum {
-                break;
-            }
-            self.position += 1;
-            let right = self.expression(power)?;
-            left = Expr::Binary {
-                op,
-                left: Box::new(left),
-                right: Box::new(right),
-            };
-        }
-        Ok(left)
-    }
-}
-
-pub trait Evaluate {
-    type Output;
-    const NAME: &amp;'static str;
-
-    fn evaluate(&amp;self, names: &amp;HashMap&lt;String, f64>) -> Result&lt;Self::Output, Error>;
-}
-
-impl Evaluate for Expr {
-    type Output = f64;
-    const NAME: &amp;'static str = "expression";
-
-    fn evaluate(&amp;self, names: &amp;HashMap&lt;String, f64>) -> Result&lt;f64, Error> {
-        match self {
-            Expr::Number(n) => Ok(*n),
-            Expr::Name(name) => names
-                .get(name)
-                .copied()
-                .ok_or_else(|| Error::UnknownName(name.clone())),
-            Expr::Binary { op, left, right } => {
-                let (l, r) = (left.evaluate(names)?, right.evaluate(names)?);
-                match op {
-                    '+' => Ok(l + r),
-                    '-' => Ok(l - r),
-                    '*' => Ok(l * r),
-                    '/' if r == 0.0 => Err(Error::DivideByZero),
-                    '/' => Ok(l / r),
-                    _ => unreachable!(),
-                }
-            }
-        }
-    }
-}
-
-impl fmt::Display for Expr {
-    fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;'_>) -> fmt::Result {
-        match self {
-            Expr::Number(n) => write!(f, "{n}"),
-            Expr::Name(name) => write!(f, "{name}"),
-            Expr::Binary { op, left, right } => write!(f, "({left} {op} {right})"),
-        }
-    }
-}
-
-const GREETING: &amp;str = "type an expression";
-
-pub fn run(source: &amp;str, names: &amp;HashMap&lt;String, f64>) -> Result&lt;f64, Error> {
-    let mut lexer = Lexer::new(source);
-    let mut tokens = Vec::new();
-    while let Some(token) = lexer.next_token()? {
-        tokens.push(token);
-    }
-    Parser::new(tokens).expression(0)?.evaluate(names)
-}
-
-fn main() {
-    println!("{GREETING}");
-    for line in std::io::stdin().lines() {
-        match run(&amp;line.unwrap(), &amp;HashMap::new()) {
-            Ok(value) => println!("{value}"),
-            Err(error) => eprintln!("{error:?}"),
-        }
-    }
-}
+<pre id="code" contenteditable="plaintext-only" spellcheck="false" aria-label="Code">
 </pre>
+<script src="dist/samples.js"></script>
 <script>
   // Colour goes on with the highlight API, not spans: the font has to see each line as one run.
   const code = document.getElementById("code");
-  const syntax = /(?<comment>\/\/.*|\/\*[\s\S]*?\*\/)|(?<string>"(?:\\[\s\S]|[^"\\])*"|'(?:\\.|[^'\\\n])')|(?<keyword>\b(?:as|async|await|break|const|continue|crate|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|static|struct|super|trait|true|type|unsafe|use|where|while)\b)|(?<type>\b(?:[A-Z]\w*|[iuf]\d+|[iu]size|bool|char|str)\b)/g;
+  const language = document.getElementById("language");
+  const titles = { cpp: "C++", csharp: "C#", css: "CSS", php: "PHP", toml: "TOML", typescript: "TypeScript", yaml: "YAML" };
+  for (const file in samples) {
+    const name = file.split(".")[0];
+    language.add(new Option(titles[name] ?? name[0].toUpperCase() + name.slice(1), file, name === "rust", name === "rust"));
+  }
+
+  const comments = {
+    slash: String.raw`\/\/.*|\/\*[\s\S]*?\*\/`,
+    hash: String.raw`(?<![\w$])#.*|"""[\s\S]*?"""`,
+    dash: String.raw`--.*`,
+    semicolon: String.raw`;.*`,
+  };
+  const styles = { python: "hash", ruby: "hash", shell: "hash", yaml: "hash", toml: "hash", elixir: "hash",
+    haskell: "dash", lua: "dash", clojure: "semicolon" };
+  const keywords = `abstract as async await break case catch class const continue data def defmodule defn defp defprotocol
+    delete do done else end enum explicit export extends extern fi final fn for foreach from fun func function get go guard
+    if impl implements import in init instance interface internal let local loop match mod module mut namespace new ns
+    override package private protected protocol pub public range readonly record require return self set sealed static
+    struct super suspend switch template then this throw trait type typedef typename union unsafe use using val var
+    virtual where while with`.split(/\s+/).join("|");
+
+  function syntax() {
+    const comment = comments[styles[language.value.split(".")[0]] ?? "slash"];
+    return new RegExp(String.raw`(?<comment>${comment})|(?<string>"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\.|[^'\\\n])')`
+      + String.raw`|(?<keyword>\b(?:${keywords})\b)`
+      + String.raw`|(?<type>\b(?:[A-Z]\w*|[iuf]\d+|[iu]size|u?int\d*|float|double|bool|boolean|char|number|str|string|void)\b)`, "g");
+  }
 
   function paint() {
     if (!window.Highlight) return;
     const ranges = { keyword: [], type: [], string: [], comment: [] };
+    const pattern = syntax();
     const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
     for (let node; node = walker.nextNode();) {
-      for (const match of node.data.matchAll(syntax)) {
+      for (const match of node.data.matchAll(pattern)) {
         const kind = Object.keys(ranges).find(k => match.groups[k] !== undefined);
         ranges[kind].push(new StaticRange({ startContainer: node, startOffset: match.index,
           endContainer: node, endOffset: match.index + match[0].length }));
@@ -273,6 +101,11 @@ fn main() {
   code.addEventListener("input", paint);
   document.getElementById("size").addEventListener("input", event =>
     code.style.setProperty("--size", event.target.value + "px"));
-  paint();
+  function show() {
+    code.textContent = samples[language.value];
+    paint();
+  }
+  language.addEventListener("change", show);
+  show();
 </script>
 </html>

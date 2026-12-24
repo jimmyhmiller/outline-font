@@ -1,0 +1,814 @@
+=== c.c
+.  #include <stdio.h>
+.  #include <stdlib.h>
+
++  #define MAX_ITEMS 64
+
+#  typedef struct {
+.      int count;
+.      char *items[MAX_ITEMS];
+.  } Stack;
+
+#  struct point {
+.      float x, y;
+.  };
+
++  static int stack_push(Stack *s, char *item);
++  void stack_free(Stack *s);
+
+#  static int stack_push(Stack *s, char *item) {
+.      if (s->count == MAX_ITEMS) {
+.          return -1;
+.      }
+.      s->items[s->count++] = item;
+.      return 0;
+.  }
+
+#  void stack_free(Stack *s)
+.  {
+.      int i;
+.      for (i = 0; i < s->count; i++)
+.          free(s->items[i]);
+.      s->count = 0;
+.  }
+
+#  int main(int argc, char **argv) {
+.      Stack stack = {0};
+.      struct point origin = {0, 0};
+.      while (argc-- > 1) {
+.          stack_push(&stack, argv[argc]);
+.      }
+.      printf("%d\n", stack.count);
+.      return 0;
+.  }
+
+=== clojure.clj
+.  (ns shop.cart
+.    (:require [clojure.string :as str]))
+
++  (def tax-rate 0.07)
+
+#  (defn total
+.    "The price of everything in the cart, with tax."
+.    [cart]
+.    (let [subtotal (reduce + (map :price cart))]
+.      (* subtotal (+ 1 tax-rate))))
+
+#  (defprotocol Printer
+.    (print-item [this item]))
+
+#  (defn receipt [cart]
+.    (->> cart
+.         (map (fn [{:keys [name price]}]
+.                (str name ": " price)))
+.         (str/join "\n")))
+
+=== cpp.cpp
+.  #include <string>
+.  #include <vector>
+
+#  namespace text {
+
+.  template <typename T>
+#  class Buffer {
+.  public:
++      explicit Buffer(size_t capacity);
++      ~Buffer();
+
++      void push(const T& value) {
+.          items_.push_back(value);
+.      }
+
++      size_t size() const;
++      virtual bool empty() const { return items_.empty(); }
+
+.  private:
+.      std::vector<T> items_;
+.  };
+
+#  std::string join(const std::vector<std::string>& parts) {
+.      std::string out;
+.      for (const auto& part : parts) {
+.          out += part;
+.      }
+.      return out;
+.  }
+
+.  }  // namespace text
+
+=== csharp.cs
+.  using System;
+.  using System.Collections.Generic;
+
++  namespace Shop.Orders;
+
+.  [Serializable]
++  public record Item(string Name, decimal Price);
+
+#  public class Order
+.  {
++      private readonly List<Item> _items = new();
+
++      public decimal Total { get; private set; }
+
++      public void Add(Item item)
+.      {
+.          _items.Add(item);
+.          Total += item.Price;
+.      }
+
++      public override string ToString()
+.      {
+.          if (_items.Count == 0)
+.          {
+.              return "empty";
+.          }
+.          return $"{_items.Count} items";
+.      }
+.  }
+
+=== css.css
+.  /* Page furniture */
+#  :root {
+.    --ink: #222;
+.  }
+
+#  body {
+.    margin: 0;
+.    color: var(--ink);
+.  }
+
+.  .card > h2,
+#  .card a:hover {
+.    font-weight: 600;
+.  }
+
+#  @media (max-width: 600px) {
++    .card {
+.      padding: 8px;
+.    }
+.  }
+
+=== elixir.ex
+#  defmodule Counter do
+.    use GenServer
+
+.    @limit 100
+
++    def start_link(initial) do
+.      GenServer.start_link(__MODULE__, initial)
+.    end
+
+.    @impl true
++    def handle_call(:next, _from, count) do
+.      {:reply, count, min(count + 1, @limit)}
+.    end
+
++    defp reset(_count), do: 0
+.  end
+
+=== go.go
+.  package main
+
+.  import (
+.      "fmt"
+.      "os"
+.  )
+
+.  const MaxDepth = 10
+
+#  type Node struct {
++      Name     string
++      Size     int64
++      Children []*Node
++      Parent   *Node
++      visited  bool
+.  }
+
+#  type Walker interface {
++      Walk(node *Node) error
+.  }
+
+#  func (n *Node) Add(child *Node) {
+.      child.Parent = n
+.      n.Children = append(n.Children, child)
+.  }
+
+#  func (n *Node) Total() int64 {
+.      total := n.Size
+.      for _, child := range n.Children {
+.          total += child.Total()
+.      }
+.      return total
+.  }
+
+#  func main() {
+.      root := &Node{Name: "root"}
+.      if len(os.Args) > 1 {
+.          root.Name = os.Args[1]
+.      }
+.      go func() {
+.          fmt.Println("walking")
+.      }()
+.      fmt.Println(root.Total())
+.  }
+
+=== haskell.hs
+#  module Tree where
+
+.  import Data.List (foldl')
+
+#  data Tree a = Leaf | Node (Tree a) a (Tree a)
+
+#  class Container f where
++    empty :: f a
++    insert :: Ord a => a -> f a -> f a
+
+#  instance Container Tree where
+.    empty = Leaf
+.    insert x Leaf = Node Leaf x Leaf
+.    insert x tree@(Node left y right)
+.      | x < y = Node (insert x left) y right
+.      | otherwise = tree
+
++  fromList :: Ord a => [a] -> Tree a
+.  fromList = foldl' (flip insert) empty
+
+=== java.java
+.  package com.example.shapes;
+
+.  import java.util.List;
+
+.  /** Something with an area. */
+#  public interface Shape {
++      double area();
++      String name();
+.  }
+
+.  @Deprecated
+#  public final class Circle implements Shape {
++      private static final double TAU = 6.283;
++      private final double radius;
+
++      public Circle(double radius) {
+.          this.radius = radius;
+.      }
+
+.      @Override
++      public double area() {
+.          double squared = radius * radius;
+.          return squared * TAU / 2;
+.      }
+
++      String describe(List<String> notes) {
+.          for (String note : notes) {
+.              if (note.isEmpty()) {
+.                  throw new IllegalArgumentException("empty");
+.              }
+.          }
+.          return String.join(", ", notes);
+.      }
+.  }
+
+#  enum Color {
++      RED,
++      GREEN,
+.  }
+
+=== kotlin.kt
+.  package com.example
+
+.  import kotlin.math.max
+
+#  data class Score(
++      val player: String,
++      val points: Int,
+.  )
+
+#  interface Board {
++      fun top(count: Int): List<Score>
+.  }
+
+#  class MemoryBoard : Board {
++      private val scores = mutableListOf<Score>()
+
++      override fun top(count: Int): List<Score> {
+.          val sorted = scores.sortedByDescending { it.points }
+.          return sorted.take(max(count, 0))
+.      }
+
++      suspend fun add(score: Score) {
+.          if (score.points < 0) {
+.              return
+.          }
+.          scores.add(score)
+.      }
+.  }
+
+#  fun main() {
+.      val board = MemoryBoard()
+.      println(board.top(3))
+.  }
+
+=== lua.lua
+.  local Stack = {}
+.  Stack.__index = Stack
+
+#  function Stack.new()
+.    return setmetatable({ items = {} }, Stack)
+.  end
+
+#  function Stack:push(item)
+.    table.insert(self.items, item)
+.  end
+
+#  local function main()
+.    local stack = Stack.new()
+.    stack:push("hello")
+.    print(#stack.items)
+.  end
+
+.  main()
+
+=== php.php
+.  <?php
+
+#  namespace App\Models;
+
+.  use App\Database;
+
+#  final class Post
+.  {
++      public string $title;
++      private array $tags = [];
+
++      public function __construct(string $title)
+.      {
+.          $this->title = $title;
+.      }
+
++      public static function find(int $id): ?Post
+.      {
+.          $row = Database::first("posts", $id);
+.          if ($row === null) {
+.              return null;
+.          }
+.          return new Post($row["title"]);
+.      }
+.  }
+
+#  function slug(string $text): string
+.  {
+.      return strtolower(str_replace(" ", "-", $text));
+.  }
+
+=== python.py
+.  import json
+.  from dataclasses import dataclass
+
+.  MAX_RETRIES = 3
+
+
+.  @dataclass
+#  class Job:
+.      """One unit of work, waiting for a worker."""
+
++      name: str
++      priority: int
++      tags: list[str]
++      owner: Optional[str]
+
++      def label(self) -> str:
+.          return f"{self.name} ({self.priority})"
+
+.      @property
++      def urgent(self):
+.          return self.priority > 5
+
+
+#  class Queue:
++      def __init__(self, jobs=None):
+.          self.jobs = list(jobs or [])
+
++      async def drain(self, worker):
+.          while self.jobs:
+.              job = self.jobs.pop()
+.              if job.urgent:
+.                  await worker(job)
+.              else:
+.                  print("skipping", job.name)
+
+
+#  def load(path):
+.      with open(path) as file:
+.          return [Job(**row) for row in json.load(file)]
+
+
+.  if __name__ == "__main__":
+.      queue = Queue(load("jobs.json"))
+.      print(len(queue.jobs))
+
+=== ruby.rb
+.  require "json"
+
+#  module Garden
++    class Plant
++      attr_reader :name, :height
+
++      def initialize(name)
+.        @name = name
+.        @height = 0
+.      end
+
++      def grow(days)
+.        days.times do |day|
+.          @height += day
+.        end
+.        self
+.      end
+
++      def to_s
+.        "#{name} (#{height}cm)"
+.      end
+.    end
+.  end
+
+.  fern = Garden::Plant.new("fern")
+.  puts fern.grow(3)
+
+=== rust.rs
+.  use std::collections::HashMap;
+.  use std::fmt;
+
+.  /// Everything that can go wrong while evaluating.
+.  #[derive(Debug, Clone, PartialEq)]
+#  pub enum Error {
++      UnexpectedChar(char, usize),
++      UnexpectedEnd,
++      UnknownName(String),
++      DivideByZero,
+.  }
+
+.  /// One piece of the source text.
+.  #[derive(Debug, Clone, PartialEq)]
+#  pub enum Token {
++.     Number(f64), // always a float
++      Name(String),
++      Op(char),
++      Open,
++      Close,
+.  }
+
+.  #[derive(Debug, Clone)]
+#  pub enum Expr {
++      Number(f64),
++      Name(String),
++      Binary {
++          op: char,
++          left: Box<Expr>,
++          right: Box<Expr>,
+.      },
+.  }
+
+.  /// Turns text into tokens.
+#  pub struct Lexer<'a> {
++      source: &'a str,
++      chars: Vec<char>,
++      position: usize,
+.  }
+
+#  impl<'a> Lexer<'a> {
++      pub fn new(source: &'a str) -> Self {
+.          let chars = source.chars().collect();
+.          Lexer {
+.              source,
+.              chars,
+.              position: 0,
+.          }
+.      }
+
++      fn peek(&self) -> Option<char> {
+.          self.chars.get(self.position).copied()
+.      }
+
+.      /// Reads one token, skipping any space before it.
++      pub fn next_token(&mut self) -> Result<Option<Token>, Error> {
+.          while self.peek().map_or(false, char::is_whitespace) {
+.              self.position += 1;
+.          }
+.          let start = self.position;
+.          let Some(c) = self.peek() else {
+.              return Ok(None);
+.          };
+.          self.position += 1;
+.          let token = match c {
+.              '+' | '-' | '*' | '/' => Token::Op(c),
+.              '(' => Token::Open,
+.              ')' => Token::Close,
+.              c if c.is_ascii_digit() => {
+.                  while self.peek().map_or(false, |c| c.is_ascii_digit() || c == '.') {
+.                      self.position += 1;
+.                  }
+.                  let text: String = self.chars[start..self.position].iter().collect();
+.                  Token::Number(text.parse().unwrap())
+.              }
+.              c if c.is_alphabetic() => {
+.                  while self.peek().map_or(false, char::is_alphanumeric) {
+.                      self.position += 1;
+.                  }
+.                  Token::Name(self.chars[start..self.position].iter().collect())
+.              }
+.              other => return Err(Error::UnexpectedChar(other, start)),
+.          };
+.          Ok(Some(token))
+.      }
+.  }
+
+.  /// Builds a tree out of tokens.
+#  pub struct Parser {
++      tokens: Vec<Token>,
++      position: usize,
+.  }
+
+#  impl Parser {
++      pub fn new(tokens: Vec<Token>) -> Self {
+.          Self { tokens, position: 0 }
+.      }
+
++      fn advance(&mut self) -> Option<Token> {
+.          let token = self.tokens.get(self.position).cloned();
+.          self.position += 1;
+.          token
+.      }
+
++      fn binding_power(op: char) -> u8 {
+.          match op {
+.              '+' | '-' => 1,
+.              _ => 2,
+.          }
+.      }
+
++      pub fn expression(&mut self, minimum: u8) -> Result<Expr, Error> {
+.          let mut left = match self.advance().ok_or(Error::UnexpectedEnd)? {
+.              Token::Number(n) => Expr::Number(n),
+.              Token::Name(name) => Expr::Name(name),
+.              Token::Open => {
+.                  let inner = self.expression(0)?;
+.                  self.advance();
+.                  inner
+.              }
+.              _ => return Err(Error::UnexpectedEnd),
+.          };
+.          while let Some(Token::Op(op)) = self.tokens.get(self.position).cloned() {
+.              let power = Self::binding_power(op);
+.              if power <= minimum {
+.                  break;
+.              }
+.              self.position += 1;
+.              let right = self.expression(power)?;
+.              left = Expr::Binary {
+.                  op,
+.                  left: Box::new(left),
+.                  right: Box::new(right),
+.              };
+.          }
+.          Ok(left)
+.      }
+.  }
+
+#  pub trait Evaluate {
++      type Output;
++      const NAME: &'static str;
+
++      fn evaluate(&self, names: &HashMap<String, f64>) -> Result<Self::Output, Error>;
+.  }
+
+#  impl Evaluate for Expr {
++      type Output = f64;
++      const NAME: &'static str = "expression";
+
++      fn evaluate(&self, names: &HashMap<String, f64>) -> Result<f64, Error> {
+.          match self {
+.              Expr::Number(n) => Ok(*n),
+.              Expr::Name(name) => names
+.                  .get(name)
+.                  .copied()
+.                  .ok_or_else(|| Error::UnknownName(name.clone())),
+.              Expr::Binary { op, left, right } => {
+.                  let (l, r) = (left.evaluate(names)?, right.evaluate(names)?);
+.                  match op {
+.                      '+' => Ok(l + r),
+.                      '-' => Ok(l - r),
+.                      '*' => Ok(l * r),
+.                      '/' if r == 0.0 => Err(Error::DivideByZero),
+.                      '/' => Ok(l / r),
+.                      _ => unreachable!(),
+.                  }
+.              }
+.          }
+.      }
+.  }
+
+#  impl fmt::Display for Expr {
++      fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+.          match self {
+.              Expr::Number(n) => write!(f, "{n}"),
+.              Expr::Name(name) => write!(f, "{name}"),
+.              Expr::Binary { op, left, right } => write!(f, "({left} {op} {right})"),
+.          }
+.      }
+.  }
+
++  const GREETING: &str = "type an expression";
+
+#  pub fn run(source: &str, names: &HashMap<String, f64>) -> Result<f64, Error> {
+.      let mut lexer = Lexer::new(source);
+.      let mut tokens = Vec::new();
+.      while let Some(token) = lexer.next_token()? {
+.          tokens.push(token);
+.      }
+.      Parser::new(tokens).expression(0)?.evaluate(names)
+.  }
+
+#  fn main() {
+.      println!("{GREETING}");
+.      for line in std::io::stdin().lines() {
+.          match run(&line.unwrap(), &HashMap::new()) {
+.              Ok(value) => println!("{value}"),
+.              Err(error) => eprintln!("{error:?}"),
+.          }
+.      }
+.  }
+
+=== shell.sh
+.  #!/usr/bin/env bash
+.  set -euo pipefail
+
+.  target="${1:-build}"
+
+#  log() {
+.      echo "[$(date +%T)] $*"
+.  }
+
+#  function clean {
+.      rm -rf "$target"
+.  }
+
+#  build() {
+.      mkdir -p "$target"
+.      for file in src/*.c; do
+.          log "compiling $file"
+.          cc -c "$file" -o "$target/$(basename "$file" .c).o"
+.      done
+.  }
+
+.  if [ "$target" = clean ]; then
+.      clean
+.  else
+.      build
+.  fi
+
+=== swift.swift
+.  import SwiftUI
+
+#  struct Track: Identifiable {
++      let id: UUID
++      var title: String
++      var seconds: Int
+.  }
+
+#  protocol Player {
++      func play(_ track: Track)
+.  }
+
+#  enum Repeat {
++      case off
++      case one
+.  }
+
+#  struct TrackList: View {
+.      @State private var search = ""
++      let tracks: [Track]
+
++      var body: some View {
+.          List(tracks) { track in
+.              Text(track.title)
+.          }
+.      }
+
++      init(tracks: [Track]) {
+.          self.tracks = tracks
+.      }
+
++      private func matches(_ track: Track) -> Bool {
+.          guard !search.isEmpty else {
+.              return true
+.          }
+.          return track.title.contains(search)
+.      }
+.  }
+
+=== toml.toml
+#  [package]
+.  name = "outline"
+.  version = "1.0.0"
+
+#  [dependencies]
+.  serde = { version = "1", features = ["derive"] }
+
+#  [[bin]]
+.  name = "outline"
+
+=== typescript.ts
+.  import { readFile } from "node:fs/promises";
+
+.  const cache = new Map<string, User>();
+
+#  export interface User {
++    id: number;
++    name: string;
++    email?: string;
++    greet(greeting: string): string;
+.  }
+
++  export type Result<T> = { ok: true; value: T } | { ok: false };
+
+#  enum Role {
++    Admin,
++    Member = 1,
+.  }
+
+#  export class Store {
++    private users: User[] = [];
++    readonly limit: number;
+
++    constructor(limit: number) {
+.      this.limit = limit;
+.    }
+
++    async load(path: string): Promise<void> {
+.      const text = await readFile(path, "utf8");
+.      this.users = JSON.parse(text);
+.      setTimeout(() => {
+.        console.log("loaded", this.users.length);
+.      }, 100);
+.    }
+
++    find(id: number) {
+.      for (const user of this.users) {
+.        if (user.id === id) {
+.          return user;
+.        }
+.      }
+.      return undefined;
+.    }
+
++    get size() {
+.      return this.users.length;
+.    }
+.  }
+
+#  export const sum = (a: number, b: number) => {
+.    return a + b;
+.  };
+
+#  function main() {
+.    const store = new Store(10);
+.    store.load("users.json").then(() => {
+.      console.log(store.find(1));
+.    });
+.  }
+
+.  main();
+
+=== yaml.yml
+.  name: Build
+
+#  on:
+.    push:
+.      branches: [main]
+
+#  jobs:
+.    test:
+.      runs-on: ubuntu-latest
+.      steps:
+.        - uses: actions/checkout@v4
+.        - run: make test
+
+=== zig.zig
+.  const std = @import("std");
+
+#  const Point = struct {
++      x: f32,
++      y: f32,
+
++      pub fn length(self: Point) f32 {
+.          return @sqrt(self.x * self.x + self.y * self.y);
+.      }
+.  };
+
+#  pub fn main() !void {
+.      const point = Point{ .x = 3, .y = 4 };
+.      std.debug.print("{d}\n", .{point.length()});
+.  }
+
