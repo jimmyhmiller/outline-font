@@ -31,8 +31,8 @@ FAMILY = "Outline Mono"
 
 MEMBER_SCALE = 0.66
 BAR_WIDTH = 150  # advance of a character shrunk to a bar
-BAR_SCALE = 0.33  # its height, relative to the character
-BAR_RAISE = 140  # bars sit high in the row, leaving room for a full-size line below
+BAR_HEIGHT = 180
+BAR_BOTTOM = 170  # high in the row, leaving room for a full-size line below
 INDENT_WIDTH = 300  # one space of indentation, the same on every kind of line
 MAX_IDENT = 32  # longest field or variant name the font can recognise
 
@@ -70,23 +70,17 @@ def scaled(font, name, scale):
 
 
 def bar(font, name):
-    """The character's bounding box, squashed. Letters touch, so words read as bars."""
+    """The same block for every visible character, so a word is one flat bar."""
     glyphs = font.getGlyphSet()
     bounds = BoundsPen(glyphs)
     glyphs[name].draw(bounds)
     pen = TTGlyphPen(None)
-    if bounds.bounds:
-        x0, y0, x1, y1 = bounds.bounds
-        advance = glyphs[name].width or 600
-        if x1 - x0 > advance * 0.55:
-            x0, x1 = 0, advance
-        x0, x1 = (round(x * BAR_WIDTH / advance) for x in (x0, x1))
-        y0, y1 = (round(BAR_RAISE + y * BAR_SCALE) for y in (y0, y1))
-        x1, y1 = max(x1, x0 + 40), max(y1, y0 + 45)
-        pen.moveTo((x0, y0))
-        pen.lineTo((x0, y1))
-        pen.lineTo((x1, y1))
-        pen.lineTo((x1, y0))
+    if bounds.bounds and glyphs[name].width:
+        top = BAR_BOTTOM + BAR_HEIGHT
+        pen.moveTo((0, BAR_BOTTOM))
+        pen.lineTo((0, top))
+        pen.lineTo((BAR_WIDTH, top))
+        pen.lineTo((BAR_WIDTH, BAR_BOTTOM))
         pen.closePath()
     return pen.glyph()
 
