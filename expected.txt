@@ -5,12 +5,12 @@
 +  #define MAX_ITEMS 64
 
 #  typedef struct {
-.      int count;
-.      char *items[MAX_ITEMS];
++      int count;
++      char *items[MAX_ITEMS];
 .  } Stack;
 
 #  struct point {
-.      float x, y;
++      float x, y;
 .  };
 
 +  static int stack_push(Stack *s, char *item);
@@ -26,7 +26,7 @@
 
 #  void stack_free(Stack *s)
 .  {
-.      int i;
++      int i;
 .      for (i = 0; i < s->count; i++)
 .          free(s->items[i]);
 .      s->count = 0;
@@ -83,11 +83,11 @@
 +      virtual bool empty() const { return items_.empty(); }
 
 .  private:
-.      std::vector<T> items_;
++      std::vector<T> items_;
 .  };
 
 #  std::string join(const std::vector<std::string>& parts) {
-.      std::string out;
++      std::string out;
 .      for (const auto& part : parts) {
 .          out += part;
 .      }
@@ -171,46 +171,46 @@
 .  package main
 
 .  import (
-.      "fmt"
-.      "os"
+.  	"fmt"
+.  	"os"
 .  )
 
 .  const MaxDepth = 10
 
 #  type Node struct {
-+      Name     string
-+      Size     int64
-+      Children []*Node
-+      Parent   *Node
-+      visited  bool
++  	Name     string
++  	Size     int64
++  	Children []*Node
++  	Parent   *Node
++  	visited  bool
 .  }
 
 #  type Walker interface {
-+      Walk(node *Node) error
++  	Walk(node *Node) error
 .  }
 
 #  func (n *Node) Add(child *Node) {
-.      child.Parent = n
-.      n.Children = append(n.Children, child)
+.  	child.Parent = n
+.  	n.Children = append(n.Children, child)
 .  }
 
 #  func (n *Node) Total() int64 {
-.      total := n.Size
-.      for _, child := range n.Children {
-.          total += child.Total()
-.      }
-.      return total
+.  	total := n.Size
+.  	for _, child := range n.Children {
+.  		total += child.Total()
+.  	}
+.  	return total
 .  }
 
 #  func main() {
-.      root := &Node{Name: "root"}
-.      if len(os.Args) > 1 {
-.          root.Name = os.Args[1]
-.      }
-.      go func() {
-.          fmt.Println("walking")
-.      }()
-.      fmt.Println(root.Total())
+.  	root := &Node{Name: "root"}
+.  	if len(os.Args) > 1 {
+.  		root.Name = os.Args[1]
+.  	}
+.  	go func() {
+.  		fmt.Println("walking")
+.  	}()
+.  	fmt.Println(root.Total())
 .  }
 
 === haskell.hs
@@ -310,6 +310,13 @@
 .      println(board.top(3))
 .  }
 
+.  @Composable
+#  fun Rows(items: List<String>) {
+.      Column(modifier) {
+.          items.forEach { Text(it) }
+.      }
+.  }
+
 === lua.lua
 .  local Stack = {}
 .  Stack.__index = Stack
@@ -329,6 +336,14 @@
 .  end
 
 .  main()
+
+=== makefile.mk
+.  CC = clang
+
+.  all: build
+
+#  build:
+.  	$(CC) -o app main.c
 
 === php.php
 .  <?php
@@ -721,6 +736,10 @@
 
 === typescript.ts
 .  import { readFile } from "node:fs/promises";
+.  import {
+.    Logger,
+.    type Options,
+.  } from "./logger";
 
 .  const cache = new Map<string, User>();
 
@@ -734,7 +753,7 @@
 +  export type Result<T> = { ok: true; value: T } | { ok: false };
 
 #  enum Role {
-+    Admin,
+.    Admin,
 +    Member = 1,
 .  }
 

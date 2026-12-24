@@ -12,6 +12,14 @@ pre { font-family: "Outline Mono"; line-height: .56; }  /* tight outline */
 pre { font-feature-settings: "calt" 0; }                /* plain code */
 ```
 
+## VS Code
+
+Copy `dist/OutlineMono.ttf` to `~/Library/Fonts`, restart VS Code, and open
+`outline.code-workspace`. To use the font in another project, copy that file's
+settings. They turn off italics and bold, which would split a line, and VS Code's
+shortcut for fonts where every character has the same width. Tabs work there,
+because VS Code draws them as spaces.
+
 ## Languages
 
 A font can't know which language it is showing, so one set of rules covers them
@@ -34,10 +42,12 @@ Similar languages should mostly work too.
 A font sees one line at a time, so it guesses.
 
 - Some body lines look like definitions: `kind: Number,` in an object literal,
-  the names in a multi-line import, or a call that takes a trailing block, like
-  Kotlin's `Column(modifier) {`.
-- Fields of C structs shrink to bars, because `int x;` is also how a local
-  variable looks. So do Rust fields whose types contain `::` or parentheses.
+  names in a multi-line import indented by four spaces, or a call with a
+  lowercase name that opens a block, like Kotlin's `items(list) {`.
+- `int x;` is drawn as a field one level deep, because a C field and a local
+  variable look the same. Deeper than that it is a bar.
+- A TypeScript enum member with no value looks like an import, so it is a bar.
+- Rust fields whose types contain `::` or parentheses shrink to bars.
 - Names over 28 characters are missed where there is no keyword to go by.
 - Browsers end a text run at a tab, which hides the indentation, so convert tabs
   to spaces first. The page does this when you paste.

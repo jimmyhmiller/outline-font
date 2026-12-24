@@ -1,0 +1,49 @@
+{
+  "folders": [
+    {
+      "path": "samples"
+    }
+  ],
+  "settings": {
+    "editor.fontFamily": "Outline Mono",
+    "editor.fontLigatures": true,
+    "editor.fontWeight": "normal",
+    "editor.fontSize": 20,
+    "editor.lineHeight": 0.56,
+    "editor.disableMonospaceOptimizations": true,
+    "editor.renderWhitespace": "none",
+    "editor.guides.indentation": false,
+    "editor.guides.bracketPairs": false,
+    "editor.stickyScroll.enabled": false,
+    "editor.minimap.enabled": false,
+    "editor.inlayHints.enabled": "off",
+    "editor.codeLens": false,
+    "editor.wordWrap": "off",
+    "editor.tokenColorCustomizations": {
+      "textMateRules": [
+        {
+          "name": "Italic or bold text would split a line, and the font has to see it whole",
+          "scope": [
+            "comment",
+            "punctuation.definition.comment",
+            "string.quoted.docstring",
+            "variable.language",
+            "entity.name.method.js",
+            "entity.other.attribute-name",
+            "tag.decorator.js entity.name.tag.js",
+            "tag.decorator.js punctuation.definition.tag.js",
+            "source.js constant.other.object.key.js string.unquoted.label.js",
+            "keyword",
+            "storage",
+            "markup.bold",
+            "markup.italic",
+            "markup.quote"
+          ],
+          "settings": {
+            "fontStyle": ""
+          }
+        }
+      ]
+    }
+  }
+}

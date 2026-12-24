@@ -14,7 +14,8 @@ It works like a small machine whose memory is the choice of glyph:
         d  ends in anything else, no parentheses
         e  the same, then `;`
         p  a signature or call with nothing after it      q  the same, then `;`
-  4. `types`      marks (`y`) a colon or space that has a type after it.
+  4. `types`      marks (`y`) a colon or space that has a type after it, and the
+                  parenthesis of a call that opens a block, `List(items) {`.
   5. `classify`   picks a size at the first character and carries it forwards.
 
 After step 5 every character is full size (x), a member (x.m) or the bar.
@@ -28,6 +29,7 @@ IDENT = LETTER + DIGIT
 ASCII = "".join(map(chr, range(0x20, 0x7F)))
 
 STATES = "abcdevpqy"
+MARKABLE = ": ("  # the only characters with a `y`
 MAX_IDENT = 28  # longest name the shape rules can see across
 MAX_WORD = 16  # longest return type
 
@@ -84,7 +86,7 @@ def feature_code(cmap, base):
             for s in states:
                 if s == "-":
                     out.append(glyph)
-                elif s != "y" or c in ": ":
+                elif s != "y" or c in MARKABLE:
                     out.append(f"{glyph}.{s}")
         return "[" + " ".join(out) + "]"
 
@@ -212,6 +214,11 @@ def feature_code(cmap, base):
     starts = [rest(text, "d") for text in GO_TYPES + ["[]", "map[", "chan "]]
     starts.append(f"{one('*', 'd')} {one(UPPER, 'd')}")
     lines += [f"sub space.d' {start} by space.y;" for start in starts]
+    # Parameters have a type before or after them; a lone name is an argument.
+    for n in range(MAX_WORD):
+        name = " ".join([one(LETTER, "b")] + [one(IDENT, "b")] * n)
+        lines.append(f"sub parenleft.b' {name} {one(').:,', 'b')} by parenleft.y;")
+        lines.append(f"sub parenleft.b' {name} {rest(' = ', 'b')} by parenleft.y;")
     lookup("types", lines)
     lookup("type_gap", ["rsub space.d' space.y by space.y;"])  # gofmt lines types up
 
@@ -242,6 +249,7 @@ def feature_code(cmap, base):
 
     # Indented lines.
     inside = "@I"
+    start(word("type ", "c"), small, inside)  # in an import list
     for text in DEFINITIONS + ["type"]:
         start(word(text + " ") + [name_next], member, inside)
     for text in ["impl<", "macro_rules!", "attr_", "(def", "where"]:
@@ -262,6 +270,12 @@ def feature_code(cmap, base):
     def named(n, first=LETTER, states=every, more=""):
         return [one(first, states)] + [one(IDENT + more, states)] * n
 
+    # `NAME,` is a constant. `Name,` is a variant, except after two spaces: that is
+    # TypeScript style, where it is nearly always part of an import.
+    start([one(UPPER, "c"), one(UPPER + "_,", "c")], member, inside)
+    for before in ["@I @I @I", "tab.ind"]:
+        for n in range(MAX_IDENT):
+            start(named(n, UPPER, "c") + word(",", "c"), member, before)
     for n in range(MAX_IDENT):
         # name: Type      let name: Type      Name  type
         start(named(n, more="?!") + ["colon.y"], member, inside)
@@ -269,19 +283,30 @@ def feature_code(cmap, base):
         start(named(n) + ["space.y"], member, inside)
         # var name: some Type {
         start(word("var ", "b") + named(n, states="b") + [one(":", "b")], member, inside)
+        # Name(arg) {     which is a call, unlike Name(Type arg) { and name(arg) {
+        start(named(n, UPPER, "b") + ["parenleft.y"], small, inside)
         # name(..) {      name(..): Type;
-        start(named(n, states="b") + [one("(", "b")], member, inside)
-        # Name,   Name(..),   Name { .. },   Name = 1,   Name {
+        start(named(n, states="b") + [one("(", "by")], member, inside)
+        # Name(..),   Name { .. },   Name = 1,   Name {
         start(named(n, UPPER, "ab") + word(" {", "b"), small, " ".join([inside] * 5))
-        start(named(n, UPPER, "cv") + [one(",(", "cv")], member, inside)
+        start(named(n, UPPER, "cv") + word("(", "cv"), member, inside)
         for after in [" {", " = "]:
             start(named(n, UPPER, "cv") + word(after, "cv"), member, inside)
         start(named(n, UPPER, "b") + word(" {", "b"), member, inside)
         # name :: Type      .name {
         start(named(n) + word(" :: "), member, inside)
         start([one(".&", "b")] + named(n, states="b") + word(" {", "b"), member, inside)
-    for text in VALUES + ["local"]:
+    for text in VALUES + ["local", "my", "our", "global", "mut"]:
         start(word(text + " "), small, inside)
+    # Type name;      which may be a local variable, but a C field looks the same,
+    # so only one level deep.
+    for before in [" ".join([inside] * 5), "@I tab.ind", "tab.ind @I"]:
+        start([one(LETTER, "e")], small, before)
+    for text in ["std::", "struct ", "enum ", "union "]:
+        start(word(text, "e"), member, inside)
+    for n in range(MAX_WORD):
+        for gap in [[one(" ", "e")], [one("*&", "e"), one(" ", "e")], [one("<", "e")]]:
+            start(named(n, states="e") + gap + [one(LETTER + "*&", "e")], member, inside)
     # Type name(..) {      Type name(..);
     for n in range(MAX_WORD):
         typed = named(n, states="bpq") + [one(" *&<", "bpq"), one(LETTER + "*&", "bpq")]
@@ -311,6 +336,7 @@ def feature_code(cmap, base):
         start(word(text + " ", "ab"), full)
         start(word(text + " ") + [one(UPPER), one(UPPER + "_:")], member)
         start(word(text + " "), small)
+    start([one(DIGIT)], member)  # editors draw line numbers in the same font
     start([one(")", "ab")], member)
     start(word("where"), member)
     for text in CONTROL:

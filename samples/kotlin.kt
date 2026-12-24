@@ -31,3 +31,10 @@ fun main() {
     val board = MemoryBoard()
     println(board.top(3))
 }
+
+@Composable
+fun Rows(items: List<String>) {
+    Column(modifier) {
+        items.forEach { Text(it) }
+    }
+}

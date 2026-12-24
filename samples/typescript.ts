@@ -1,4 +1,8 @@
 import { readFile } from "node:fs/promises";
+import {
+  Logger,
+  type Options,
+} from "./logger";
 
 const cache = new Map<string, User>();
 

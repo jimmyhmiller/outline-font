@@ -100,7 +100,7 @@ def add_glyphs(font, medium):
     new["tab.ind"] = (empty(), 4 * INDENT_WIDTH)
     # These only exist while the rules run, so they need no outline.
     for state in rules.STATES:
-        for char in rules.ASCII if state != "y" else ": ":
+        for char in rules.ASCII if state != "y" else rules.MARKABLE:
             new[f"{cmap[ord(char)]}.{state}"] = (empty(), 0)
 
     font.setGlyphOrder(font.getGlyphOrder() + list(new))
@@ -113,6 +113,7 @@ def add_glyphs(font, medium):
     for table in font["cmap"].tables:
         if table.isUnicode():
             table.cmap[0x09] = "tab"
+            table.cmap[0xA0] = "space"  # VS Code draws spaces and tabs as these
     return base
 
 

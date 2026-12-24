@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width">
 <title>Outline Mono</title>
 <style>
-  @font-face { font-family: "Outline Mono"; src: url(dist/OutlineMono.woff2?v=22e2d5c0) format("woff2"); }
+  @font-face { font-family: "Outline Mono"; src: url(dist/OutlineMono.woff2?v=c214f50c) format("woff2"); }
   :root { color-scheme: light dark; --bg: light-dark(#fbfaf7, #17181c); --ink: light-dark(#25262b, #d9dae0);
     --quiet: light-dark(#6d6f78, #9396a1); --line: light-dark(#dddbd4, #30323a);
     --keyword: light-dark(#a3265c, #f08bb4); --type: light-dark(#1f5fa8, #84b9f5);
@@ -56,7 +56,7 @@
     dash: String.raw`--.*`,
     semicolon: String.raw`;.*`,
   };
-  const styles = { python: "hash", ruby: "hash", shell: "hash", yaml: "hash", toml: "hash", elixir: "hash",
+  const styles = { python: "hash", ruby: "hash", shell: "hash", yaml: "hash", makefile: "hash", toml: "hash", elixir: "hash",
     haskell: "dash", lua: "dash", clojure: "semicolon" };
   const keywords = `abstract as async await break case catch class const continue data def defmodule defn defp defprotocol
     delete do done else end enum explicit export extends extern fi final fn for foreach from fun func function get go guard
@@ -102,7 +102,7 @@
   document.getElementById("size").addEventListener("input", event =>
     code.style.setProperty("--size", event.target.value + "px"));
   function show() {
-    code.textContent = samples[language.value];
+    code.textContent = samples[language.value].replaceAll("\t", "    ");
     paint();
   }
   language.addEventListener("change", show);
